@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "rooms": {
+      ".indexOn": ["created"],
+      "$c": {
+        ".read": true,
+        ".write": "(!data.exists() && newData.child('created').val() >= now - 120000 && newData.child('created').val() <= now + 120000) || (!newData.exists() && data.child('created').val() < now - 10800000)",
+        ".validate": "!newData.exists() || (newData.hasChildren(['mode', 'owner', 'created']) && newData.child('created').isNumber())"
+      }
+    },
+    "rows": {
+      "$c": {
+        ".read": true,
+        ".write": "!newData.exists() && (!root.child('rooms').child($c).exists() || root.child('rooms').child($c).child('created').val() < now - 10800000)",
+        "$r": {
+          ".write": "root.child('rooms').child($c).child('created').val() > now - 10800000",
+          ".validate": "!newData.exists() || newData.child('room').val() == $c",
+          "$f": {
+            ".validate": "newData.isNumber() || (newData.isString() && newData.val().length < 200000)"
+          }
+        }
+      }
+    }
+  }
+}
