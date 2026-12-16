@@ -70,7 +70,7 @@ body.home header{display:none}
 .code{font-size:13px;color:var(--sub)}
 .meta{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:18px}
 .meta label{font-size:12px;color:var(--sub);display:grid;gap:4px}
-.note{font-size:13px;color:var(--sub);background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.note{white-space:pre-line;font-size:13px;color:var(--sub);background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:14px}
 #rows{display:grid;gap:12px}
 .row{border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .row.mine{border-color:var(--ink)}
@@ -275,7 +275,7 @@ function onData(roomChanged){
   const ed=canEdit();
   $('note').textContent=room.mode==='solo'
     ?(ed?'혼자 완성하는 방이에요. 줄을 추가해 원하는 만큼 채우세요.':'개인방이라 보기만 할 수 있어요.')
-    :'링크를 받은 사람은 누구나 "이용자 추가"로 자기 줄을 만들 수 있어요. 테두리가 진한 줄이 내 줄이에요.';
+    :'누구나 "이용자 추가"로 자기 줄을 만들 수 있어요.\n테두리가 진한 줄이 내 줄이에요.';
   $('addRow').classList.toggle('hide',!ed);
   renderRows();draw();
 }
