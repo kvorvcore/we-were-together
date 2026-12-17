@@ -32,16 +32,16 @@ header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;cursor:p
 <header><h1 id="home">태초에 우리는 함께였다</h1><span id="st">연결 중…</span></header>
 
 <style>
-#landing{max-width:520px;margin:0 auto;padding:44px 20px 64px;display:grid;gap:22px;text-align:center}
+#landing{max-width:520px;margin:0 auto;padding:14px 20px 64px;display:grid;gap:22px;text-align:center}
 #landing h2{font-size:clamp(30px,8vw,42px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.035em}
 .by{margin:8px 0 0;color:var(--sub);font-size:14px}
 .exhead{text-align:start;color:var(--sub);font-size:13px;font-weight:600;margin-top:10px;padding-top:22px;border-top:1px solid var(--line);margin-bottom:-12px}
 #hero,.ex{display:block;height:auto;width:100%;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.07)}
 .choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.choice{display:grid;justify-items:center;gap:8px;text-align:center;border-radius:20px;padding:18px 12px;border:1px solid var(--line)}
+.choice{display:grid;justify-items:center;gap:3px;text-align:center;border-radius:20px;padding:12px 10px;border:1px solid var(--line)}
 .choice.pri .ic{background:rgba(255,255,255,.16)}.choice.pri span{color:inherit;opacity:.75}
 .choice b{display:block;font-size:16px}.choice span{color:var(--sub);font-size:13px;line-height:1.4}
-.choice .ic{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.choice .ic{width:34px;height:34px;margin-bottom:2px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
 .join{display:flex;gap:8px}
 .join input{flex:1;border-radius:999px;padding:10px 16px;text-align:center}
 .join button{flex:none;white-space:nowrap;padding:10px 20px}
@@ -56,8 +56,8 @@ body.home header{display:none}
   <div><h2>태초에 우리는 함께였다</h2><p class="by">by @kvorvcore</p></div>
   <p class="notice">로그인 없이도 공유 링크로 함께 수정할 수 있어요.<br>만든 방은 3시간이 지나면 사진과 함께 자동으로 삭제돼요.<br>시간 내에 꼭 저장해주세요!</p>
   <div class="choices">
-    <button class="choice" id="mkSolo"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><b>개인방 만들기</b><span>혼자서 완성해요</span></button>
-    <button class="choice pri" id="mkGroup"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3.4"/><circle cx="16.5" cy="9" r="3"/><path d="M2 20c1-3.4 3.4-5 6-5s5 1.6 6 5M13.5 15.3c.9-.4 1.9-.6 3-.6 2.4 0 4.4 1.4 5.5 4.6"/></svg></span><b>단체방 만들기</b><span>링크로 함께 채워요</span></button>
+    <button class="choice" id="mkSolo"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><b>개인방 만들기</b><span>혼자서 완성해요</span></button>
+    <button class="choice pri" id="mkGroup"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3.4"/><circle cx="16.5" cy="9" r="3"/><path d="M2 20c1-3.4 3.4-5 6-5s5 1.6 6 5M13.5 15.3c.9-.4 1.9-.6 3-.6 2.4 0 4.4 1.4 5.5 4.6"/></svg></span><b>단체방 만들기</b><span>링크로 함께 채워요</span></button>
   </div>
   <form class="join" id="joinF"><input type="text" id="joinCode" placeholder="방 코드로 입장" aria-label="방 코드"><button type="submit">입장</button></form>
   <div id="myrooms" class="hide"><h3>최근 방</h3><ul id="myList"></ul></div>
