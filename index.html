@@ -457,7 +457,7 @@ function render(ctx,data,scale){
   if(handle){ctx.textAlign='right';ctx.fillStyle='#a3a3a3';ctx.font='500 22px Pretendard, sans-serif';ctx.fillText(handle,W-122,72,300);ctx.textAlign='center'}
   list.forEach((r,i)=>{
     const cy=TOP+i*STEP;
-    circle(ctx,132,cy,r.p_img,true);label(ctx,132,cy,r.p_label);
+    circle(ctx,132,cy,r.p_img,true);label(ctx,132,cy,r.p_label,'#000');
     circle(ctx,264,cy,r.m_img);label(ctx,264,cy,r.m_label);
     ctx.strokeStyle='#555';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(339,cy-8);ctx.lineTo(347,cy);ctx.lineTo(339,cy+8);ctx.stroke();
     let prev=null;
@@ -481,10 +481,10 @@ function circle(ctx,x,y,src,ring){
   ctx.restore();
   if(ring||im){ctx.strokeStyle='rgba(0,0,0,.08)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.stroke()}
 }
-function label(ctx,x,y,t){
+function label(ctx,x,y,t,col){
   if(!t)return;let s=18;ctx.font=`500 ${s}px Pretendard, sans-serif`;
   while(ctx.measureText(t).width>128&&s>12){s--;ctx.font=`500 ${s}px Pretendard, sans-serif`}
-  ctx.fillStyle='#6b6b6b';ctx.fillText(t,x,y+R+22,128);
+  ctx.fillStyle=col||'#6b6b6b';ctx.fillText(t,x,y+R+22,128);
 }
 function curData(){return{title:TITLE,list:sorted().map(x=>x[1])}}
 let raf=0;
