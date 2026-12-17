@@ -35,6 +35,8 @@ header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;cursor:p
 #landing{max-width:520px;margin:0 auto;padding:44px 20px 64px;display:grid;gap:22px;text-align:center}
 #landing h2{font-size:clamp(30px,8vw,42px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.035em}
 .by{margin:8px 0 0;color:var(--sub);font-size:14px}
+.exhead{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:13px;font-weight:600;margin-top:10px}
+.exhead::before,.exhead::after{content:"";flex:1;height:1px;background:var(--line)}
 #hero,.ex{display:block;height:auto;width:100%;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.07)}
 .choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .choice{display:grid;justify-items:center;gap:8px;text-align:center;border-radius:20px;padding:18px 12px;border:1px solid var(--line)}
@@ -60,6 +62,7 @@ body.home header{display:none}
   </div>
   <form class="join" id="joinF"><input type="text" id="joinCode" placeholder="방 코드로 입장" aria-label="방 코드"><button type="submit">입장</button></form>
   <div id="myrooms" class="hide"><h3>최근 방</h3><ul id="myList"></ul></div>
+  <div class="exhead">예시</div>
   <img id="hero" src="example.jpg?v=3" alt="태초에 우리는 함께였다 예시 이미지" width="1080" height="1053">
   <img class="ex" src="example2.jpg?v=3" alt="태초에 우리는 함께였다 예시 이미지 2" width="1200" height="755" loading="lazy">
 </section>
@@ -236,12 +239,15 @@ async function delRow(id){
   if(!db){mem.rows.delete(id);memEmit();return}
   try{await F.remove(F.ref(db,'rows/'+code+'/'+id))}catch(e){toast('삭제할 수 없어요')}
 }
+let mineSeq=0;
 async function loadMine(){
-  const ul=$('myList');ul.textContent='';let list=[];
+  const seq=++mineSeq,ul=$('myList');let list=[];
   try{
     if(db)list=(await Promise.all(myRooms().map(async c=>{try{const s=await F.get(F.ref(db,'rooms/'+c));return s.exists()?[c,s.val()]:null}catch(e){return null}}))).filter(Boolean);
     else list=[...mem.rooms].filter(([,r])=>r.owner===me);
   }catch(e){}
+  if(seq!==mineSeq)return;ul.textContent='';
+  list=[...new Map(list).entries()];
   list.sort((a,b)=>(b[1].created||0)-(a[1].created||0));
   list=list.filter(([c,r])=>{if(leftOf(r)>0)return true;cleanup(c);return false});
   try{localStorage.setItem('tc_rooms',JSON.stringify(list.map(x=>x[0])))}catch(e){}
