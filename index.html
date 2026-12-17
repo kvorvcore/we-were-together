@@ -140,6 +140,15 @@ body.home header{display:none}
 <div id="crop" class="hide" role="dialog" aria-label="사진 맞추기"><div><b>사진 맞추기</b><p>드래그로 위치를, 슬라이더나 두 손가락으로 크기를 조절해요. 원 안은 항상 꽉 채워져요.</p><canvas id="cCv" aria-label="사진 위치 조절"></canvas>
 <div class="zr"><button id="cOut" aria-label="축소">−</button><input type="range" id="cZoom" min="1" max="5" step="0.01" value="1" aria-label="확대"><button id="cIn" aria-label="확대">+</button></div>
 <div class="cb"><button id="cReset">처음대로</button><button id="cCancel">취소</button><button class="pri" id="cOk">완료</button></div></div></div>
+<style>
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:22;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#sheet>div{width:min(420px,100%);display:grid;gap:8px;padding-bottom:env(safe-area-inset-bottom)}
+#sheet .grp{background:var(--bg);border-radius:16px;overflow:hidden;display:grid}
+#sheet button{border:0;border-radius:0;min-height:54px;font-size:17px;background:var(--bg)}
+#sheet .grp button+button{border-top:1px solid var(--line)}
+#sheet .del{color:var(--warn)}#sheet .cancel{border-radius:16px;font-weight:700}
+</style>
+<div id="sheet" class="hide" role="dialog" aria-label="사진"><div><div class="grp"><button id="shChange">사진 바꾸기</button><button id="shDel" class="del">사진 삭제</button></div><button id="shCancel" class="cancel">취소</button></div></div>
 <div id="toast" class="hide"></div>
 <input type="file" id="file" accept="image/*" class="hide">
 
@@ -284,7 +293,7 @@ const sorted=()=>[...rows].sort((a,b)=>(a[1].order||0)-(b[1].order||0));
 function slotEl(id,key,label,opts={}){
   const d=document.createElement('div');d.className='slot';
   const b=document.createElement('button');b.className='cir';b.dataset.k=key;b.setAttribute('aria-label',label+' 사진 넣기');b.textContent='+';
-  b.onclick=()=>{if(!canEdit())return;pick={id,key};$('file').value='';$('file').click()};
+  b.onclick=()=>{if(!canEdit())return;pick={id,key};if(safeImg(rows.get(id)?.[key+'_img'])){$('sheet').classList.remove('hide');return}$('file').value='';$('file').click()};
   d.append(b);
   if(opts.text){const i=document.createElement('input');i.type='text';i.dataset.k=key+'_label';i.placeholder=opts.ph||'이름';i.setAttribute('aria-label',label+' 텍스트');if(opts.cls)i.className=opts.cls;
     i.oninput=()=>patch('rows/'+id,{[key+'_label']:i.value});d.append(i)}
@@ -299,8 +308,6 @@ function buildRow(id){
   for(const[txt,fn,lbl]of[['↑',()=>move(id,-1),'위로'],['↓',()=>move(id,1),'아래로'],['삭제',()=>{if(confirmDel(el))delRow(id)},'줄 삭제']]){const b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',lbl);b.onclick=fn;b.className='ctl';h.append(b)}
   const tr=document.createElement('div');tr.className='track';
   const ps=slotEl(id,'p','프로필',{text:true,ph:'닉네임',cls:'plabel'});
-  const px=document.createElement('button');px.className='x px';px.textContent='✕';px.setAttribute('aria-label','프로필 사진 삭제');
-  px.onclick=()=>{patch('rows/'+id,{p_img:''});if(db)renderRows()};ps.append(px);
   tr.append(ps,slotEl(id,'m','첫 번째',{text:true,ph:'이름 (필수)',cls:'mlabel req'}));
   const a=document.createElement('span');a.className='arw';a.textContent='›';a.style.fontSize='26px';tr.append(a);
   const it=document.createElement('div');it.className='items';tr.append(it);
@@ -337,7 +344,6 @@ function renderRows(){
     el.querySelectorAll('.cir:not(.addi)').forEach(b=>{const u=safeImg(r[b.dataset.k+'_img']);b.style.backgroundImage=u?`url("${u}")`:'';b.classList.toggle('has',!!u);b.disabled=!ed});
     el.querySelectorAll('input').forEach(inp=>{const v=r[inp.dataset.k]||'';if(document.activeElement!==inp&&inp.value!==v)inp.value=v;inp.disabled=!ed});
     el.querySelectorAll('.rh .ctl,.x,.addi').forEach(b=>b.classList.toggle('hide',!ed));
-    el.querySelector('.px')?.classList.toggle('hide',!ed||!safeImg(r.p_img));
   });
 }
 function move(id,d){
@@ -373,6 +379,11 @@ $('tE').onclick=()=>setTab('edit');$('tP').onclick=()=>setTab('prev');$('tS').on
 
 /* ---------- image upload ---------- */
 let pick=null;
+const closeSheet=()=>$('sheet').classList.add('hide');
+$('shCancel').onclick=()=>{closeSheet();pick=null};
+$('sheet').onclick=e=>{if(e.target.id==='sheet'){closeSheet();pick=null}};
+$('shChange').onclick=()=>{closeSheet();$('file').value='';$('file').click()};
+$('shDel').onclick=()=>{closeSheet();if(!pick)return;const{id,key}=pick;pick=null;patch('rows/'+id,{[key+'_img']:''});if(db)renderRows()};
 $('file').onchange=async e=>{
   const f=e.target.files?.[0];if(!f||!pick)return;const {id,key}=pick;pick=null;
   try{
