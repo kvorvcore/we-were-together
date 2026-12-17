@@ -297,7 +297,10 @@ function buildRow(id){
   const t=document.createElement('b');h.append(t);
   for(const[txt,fn,lbl]of[['↑',()=>move(id,-1),'위로'],['↓',()=>move(id,1),'아래로'],['삭제',()=>{if(confirmDel(el))delRow(id)},'줄 삭제']]){const b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',lbl);b.onclick=fn;b.className='ctl';h.append(b)}
   const tr=document.createElement('div');tr.className='track';
-  tr.append(slotEl(id,'p','프로필',{text:true,ph:'닉네임',cls:'plabel'}),slotEl(id,'m','첫 번째',{text:true,ph:'이름 (필수)',cls:'mlabel req'}));
+  const ps=slotEl(id,'p','프로필',{text:true,ph:'닉네임',cls:'plabel'});
+  const px=document.createElement('button');px.className='x px';px.textContent='✕';px.setAttribute('aria-label','프로필 사진 삭제');
+  px.onclick=()=>{patch('rows/'+id,{p_img:''});if(db)renderRows()};ps.append(px);
+  tr.append(ps,slotEl(id,'m','첫 번째',{text:true,ph:'이름 (필수)',cls:'mlabel req'}));
   const a=document.createElement('span');a.className='arw';a.textContent='›';a.style.fontSize='26px';tr.append(a);
   const it=document.createElement('div');it.className='items';tr.append(it);
   const add=document.createElement('button');add.className='cir addi';add.textContent='+';add.setAttribute('aria-label','이어지는 사람 추가');
@@ -333,6 +336,7 @@ function renderRows(){
     el.querySelectorAll('.cir:not(.addi)').forEach(b=>{const u=safeImg(r[b.dataset.k+'_img']);b.style.backgroundImage=u?`url("${u}")`:'';b.classList.toggle('has',!!u);b.disabled=!ed});
     el.querySelectorAll('input').forEach(inp=>{const v=r[inp.dataset.k]||'';if(document.activeElement!==inp&&inp.value!==v)inp.value=v;inp.disabled=!ed});
     el.querySelectorAll('.rh .ctl,.x,.addi').forEach(b=>b.classList.toggle('hide',!ed));
+    el.querySelector('.px')?.classList.toggle('hide',!ed||!safeImg(r.p_img));
   });
 }
 function move(id,d){
