@@ -4,7 +4,7 @@
       ".indexOn": ["created"],
       "$c": {
         ".read": true,
-        ".write": "(!data.exists() && newData.child('created').val() >= now - 120000 && newData.child('created').val() <= now + 120000) || (!newData.exists() && data.child('created').val() < now - 10800000)",
+        ".write": "(!data.exists() && newData.child('created').val() >= now - 120000 && newData.child('created').val() <= now + 120000) || !newData.exists()",
         ".validate": "!newData.exists() || (newData.hasChildren(['mode', 'owner', 'created']) && newData.child('created').isNumber())"
       }
     },

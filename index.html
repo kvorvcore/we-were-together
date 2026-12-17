@@ -105,7 +105,7 @@ body.home header{display:none}
 </style>
 <main id="app" class="hide" data-tab="edit">
   <section id="ed">
-    <div class="bar"><span class="tag" id="mode"></span><span class="code" id="codeT"></span><span class="tag" id="ttl"></span><button id="copyL">링크 복사</button><button id="leave">나가기</button></div>
+    <div class="bar"><span class="tag" id="mode"></span><span class="code" id="codeT"></span><span class="tag" id="ttl"></span><button id="copyL">링크 복사</button><button id="leave">나가기</button><button id="delRoom" class="hide" style="color:var(--warn)">방 삭제</button></div>
     <div class="note" id="note"></div>
     <div class="meta">
       <h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">태초에 우리는 함께였다</h2>
@@ -268,7 +268,7 @@ setInterval(()=>{if(code&&room){if(leftOf(room)<=0)onData(true);else tick()}},20
 function tick(){const l=leftOf(room),e=$('ttl');e.textContent='남은 시간 '+fmtLeft(l);e.style.color=l<15*60e3?'var(--warn)':''}
 function onData(roomChanged){
   if(room&&leftOf(room)<=0){cleanup(code);room=null}
-  if(room===null){$('ttl').textContent='';$('note').textContent='방을 찾을 수 없어요. 코드가 틀렸거나, 만든 지 3시간이 지나 삭제된 방이에요.';$('rows').textContent='';$('addRow').classList.add('hide');draw();return}
+  if(room===null){$('ttl').textContent='';$('note').textContent='방을 찾을 수 없어요. 코드가 틀렸거나, 삭제됐거나, 만든 지 3시간이 지난 방이에요.';$('rows').textContent='';$('addRow').classList.add('hide');$('delRoom').classList.add('hide');draw();return}
   if(!room)return;
   $('mode').textContent=room.mode==='solo'?'개인방':'단체방';
   $('codeT').textContent='방 코드 '+code;tick();
@@ -277,6 +277,7 @@ function onData(roomChanged){
     ?(ed?'혼자 완성하는 방이에요. 줄을 추가해 원하는 만큼 채우세요.':'개인방이라 보기만 할 수 있어요.')
     :'누구나 "이용자 추가"로 자기 줄을 만들 수 있어요.\n테두리가 진한 줄이 내 줄이에요.';
   $('addRow').classList.toggle('hide',!ed);
+  $('delRoom').classList.toggle('hide',room.owner!==me);
   renderRows();draw();
 }
 const sorted=()=>[...rows].sort((a,b)=>(a[1].order||0)-(b[1].order||0));
@@ -347,6 +348,18 @@ function move(id,d){
 }
 $('addRow').onclick=()=>addRow();
 $('leave').onclick=()=>{location.hash=''};
+$('delRoom').onclick=async()=>{
+  const b=$('delRoom');
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent='정말 삭제? 한 번 더 누르기';setTimeout(()=>{delete b.dataset.arm;b.textContent='방 삭제'},4000);return}
+  delete b.dataset.arm;b.textContent='방 삭제';
+  const c=code;
+  try{
+    if(db){await F.remove(F.ref(db,'rooms/'+c));await F.remove(F.ref(db,'rows/'+c))}
+    else{for(const[id,r]of[...mem.rows])if(r.room===c)mem.rows.delete(id);mem.rooms.delete(c)}
+    try{localStorage.setItem('tc_rooms',JSON.stringify(myRooms().filter(x=>x!==c)))}catch(e){}
+    location.hash='';toast('방을 삭제했어요');
+  }catch(e){toast('방을 삭제하지 못했어요')}
+};
 $('home').onclick=()=>{location.hash=''};
 $('copyL').onclick=async()=>{
   const link=(LINK_BASE||location.href.split('#')[0])+'#r-'+code;
