@@ -35,7 +35,7 @@ header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;cursor:p
 #landing{max-width:520px;margin:0 auto;padding:44px 20px 64px;display:grid;gap:22px;text-align:center}
 #landing h2{font-size:clamp(30px,8vw,42px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.035em}
 .by{margin:8px 0 0;color:var(--sub);font-size:14px}
-#hero{width:100%;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.07)}
+#hero{display:block;height:auto;width:100%;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.07)}
 .choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .choice{display:grid;justify-items:center;gap:8px;text-align:center;border-radius:20px;padding:18px 12px;border:1px solid var(--line)}
 .choice.pri .ic{background:rgba(255,255,255,.16)}.choice.pri span{color:inherit;opacity:.75}
@@ -60,7 +60,7 @@ body.home header{display:none}
   </div>
   <form class="join" id="joinF"><input type="text" id="joinCode" placeholder="방 코드로 입장" aria-label="방 코드"><button type="submit">입장</button></form>
   <div id="myrooms" class="hide"><h3>최근 방</h3><ul id="myList"></ul></div>
-  <canvas id="hero" aria-label="예시 미리보기"></canvas>
+  <img id="hero" src="example.jpg" alt="태초에 우리는 함께였다 예시 이미지" width="1080" height="1053">
 </section>
 
 <style>
@@ -494,7 +494,7 @@ const sample={title:TITLE,list:[
   {m_label:'다이고',n:3,s0_label:'전영중',s1_label:'정해인',s2_label:'후마'},
   {m_label:'찬',n:1,s0_label:'유영재'},
   {m_label:'찬',n:5,s0_label:'형서',s1_label:'나캠든',s2_label:'해치왱',s3_label:'우영',s4_label:'유우시'}]};
-function drawHero(){if(code)return;const c=$('hero');render(c.getContext('2d'),sample,1)}
+function drawHero(){if(code||!($('hero') instanceof HTMLCanvasElement))return;const c=$('hero');render(c.getContext('2d'),sample,1)}
 document.fonts?.ready.then(()=>{draw();drawHero()});
 drawHero();
 
