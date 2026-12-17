@@ -96,7 +96,8 @@ body.home header{display:none}
 .slot input{font-size:13px;padding:5px 6px;text-align:center;border-radius:8px}
 .slot .x{position:absolute;top:-4px;right:4px;width:22px;height:22px;min-height:0;padding:0;font-size:12px;line-height:1;border-radius:50%}
 .slot small{font-size:11px;color:var(--sub)}
-.items{display:contents}.addi{border-style:dashed;background:transparent}
+.items{display:contents}
+.mv{display:flex;gap:4px}.mv button{min-height:28px;width:38px;padding:0;font-size:16px;line-height:1}.mv button:disabled{opacity:.3;cursor:default}.addi{border-style:dashed;background:transparent}
 .arw{flex:none;align-self:center;color:var(--sub);margin-top:-24px}
 .addrow{width:100%;border-style:dashed;border-radius:18px;min-height:56px;font-weight:600;margin-top:12px}
 #pv{position:sticky;top:76px}
@@ -119,7 +120,7 @@ body.home header{display:none}
     <div class="note" id="note"></div>
     <div class="meta">
       <h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">태초에 우리는 함께였다</h2>
-      <p style="font-size:12px;color:var(--sub);margin:4px 0 0">화살표(›) 뒤에는 한 줄에 최대 9명까지 입력할 수 있어요.<br>닉네임을 뺀 이름 칸은 모두 채워야 저장돼요.</p>
+      <p style="font-size:12px;color:var(--sub);margin:4px 0 0">화살표(›) 뒤에는 한 줄에 최대 20명까지 입력할 수 있어요.<br>닉네임을 뺀 이름 칸은 모두 채워야 저장돼요.</p>
     </div>
     <div id="rows"></div>
     <button class="addrow" id="addRow">+ 이용자 추가</button>
@@ -178,7 +179,7 @@ const pend=new Map();
 const toast=(t)=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),2200)};
 const rid=(n=6)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const safeImg=s=>typeof s==='string'&&(s.startsWith('/_blob/')||s.startsWith('data:image/'))?s:'';
-const cnt=r=>{if(Number.isInteger(r.n))return Math.max(0,Math.min(9,r.n));let m=0;for(let i=0;i<9;i++)if(r['s'+i+'_img']||r['s'+i+'_label'])m=i+1;return m};
+const cnt=r=>{if(Number.isInteger(r.n))return Math.max(0,Math.min(20,r.n));let m=0;for(let i=0;i<20;i++)if(r['s'+i+'_img']||r['s'+i+'_label'])m=i+1;return m};
 const canEdit=()=>!room||room.mode!=='solo'||room.owner===me;
 
 /* ---------- storage layer (Firebase Realtime Database) ---------- */
@@ -325,16 +326,24 @@ function buildRow(id){
   const a=document.createElement('span');a.className='arw';a.textContent='›';a.style.fontSize='26px';tr.append(a);
   const it=document.createElement('div');it.className='items';tr.append(it);
   const add=document.createElement('button');add.className='cir addi';add.textContent='+';add.setAttribute('aria-label','이어지는 사람 추가');
-  add.onclick=()=>{const r=rows.get(id);if(!r)return;const n=cnt(r);if(n>=9){toast('화살표 뒤에는 9명까지 넣을 수 있어요');return}patch('rows/'+id,{n:n+1,['s'+n+'_img']:'',['s'+n+'_label']:''});if(db)renderRows();setTimeout(()=>el.querySelector(`[data-k="s${n}_label"]`)?.focus(),60)};
+  add.onclick=()=>{const r=rows.get(id);if(!r)return;const n=cnt(r);if(n>=20){toast('화살표 뒤에는 20명까지 넣을 수 있어요');return}patch('rows/'+id,{n:n+1,['s'+n+'_img']:'',['s'+n+'_label']:''});if(db)renderRows();setTimeout(()=>el.querySelector(`[data-k="s${n}_label"]`)?.focus(),60)};
   const aw=document.createElement('div');aw.className='slot';const sm=document.createElement('small');sm.textContent='칸 추가';sm.className='addc';aw.append(add,sm);tr.append(aw);
   el.append(h,tr);return el;
 }
 function fillItems(el,id,n){
   const it=el.querySelector('.items');it.textContent='';
   for(let i=0;i<n;i++){const d=slotEl(id,'s'+i,(i+1)+'번째',{text:true,ph:'이름 (필수)',cls:'req'});
-    const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label',(i+1)+'번째 칸 삭제');x.onclick=()=>removeItem(id,i);d.append(x);it.append(d)}
+    const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label',(i+1)+'번째 칸 삭제');x.onclick=()=>removeItem(id,i);d.append(x);
+    const mv=document.createElement('div');mv.className='mv';
+    for(const[t,dd,lb]of[['‹',-1,'앞으로'],['›',1,'뒤로']]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',(i+1)+'번째 사람 '+lb+' 옮기기');b.disabled=(i+dd<0||i+dd>=n);b.onclick=()=>moveItem(id,i,dd);mv.append(b)}
+    d.append(mv);it.append(d)}
   el.dataset.n=n;
-  const c=el.querySelector('.addc');if(c)c.textContent=n>=9?'최대 9명':`칸 추가 (${n}/9)`;
+  const c=el.querySelector('.addc');if(c)c.textContent=n>=20?'최대 20명':`칸 추가 (${n}/20)`;
+}
+function moveItem(id,i,d){
+  const r=rows.get(id);if(!r)return;const j=i+d;if(j<0||j>=cnt(r))return;
+  patch('rows/'+id,{['s'+i+'_img']:r['s'+j+'_img']||'',['s'+i+'_label']:r['s'+j+'_label']||'',['s'+j+'_img']:r['s'+i+'_img']||'',['s'+j+'_label']:r['s'+i+'_label']||''});
+  if(db)renderRows();
 }
 function removeItem(id,i){
   const r=rows.get(id);if(!r)return;const n=cnt(r),f={n:n-1};
@@ -356,7 +365,7 @@ function renderRows(){
     el.querySelector('.rh b').textContent=(i+1)+'번째 줄'+(r.p_label?' · '+r.p_label:'');
     el.querySelectorAll('.cir:not(.addi)').forEach(b=>{const u=safeImg(r[b.dataset.k+'_img']);b.style.backgroundImage=u?`url("${u}")`:'';b.classList.toggle('has',!!u);b.disabled=!ed});
     el.querySelectorAll('input').forEach(inp=>{const v=r[inp.dataset.k]||'';if(document.activeElement!==inp&&inp.value!==v)inp.value=v;inp.disabled=!ed});
-    el.querySelectorAll('.rh .ctl,.x,.addi').forEach(b=>b.classList.toggle('hide',!ed));
+    el.querySelectorAll('.rh .ctl,.x,.addi,.mv').forEach(b=>b.classList.toggle('hide',!ed));
   });
 }
 function move(id,d){
